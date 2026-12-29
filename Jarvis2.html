@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>J.A.R.V.I.S.</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#010509;color:#7ff;font-family:"Courier New",monospace;overflow:hidden}
+body{background:radial-gradient(circle at 50% 45%,#07202c 0%,#020a10 55%,#000 100%)}
+#grid{position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,.05) 1px,transparent 1px);background-size:40px 40px;animation:gd 8s linear infinite}
+@keyframes gd{to{background-position:0 40px,40px 0}}
+#scan{position:fixed;left:0;right:0;height:120px;background:linear-gradient(transparent,rgba(0,255,255,.07),transparent);animation:sc 6s linear infinite;pointer-events:none}
+@keyframes sc{from{top:-120px}to{top:100%}}
+#stage{position:fixed;left:50%;top:44%;width:min(94vw,58vh);aspect-ratio:1;transform:translate(-50%,-50%)}
+svg{width:100%;height:100%;overflow:visible}
+.g{transform-box:view-box;transform-origin:250px 250px}
+#a1{animation:rot 60s linear infinite}
+#a2{animation:rot 25s linear infinite reverse}
+#a3{animation:rot 14s linear infinite}
+#a4{animation:rot 9s linear infinite reverse}
+#a5{animation:rot 30s linear infinite}
+#a6{animation:rot 5s linear infinite}
+.falando #a1{animation-duration:20s}
+.falando #a2{animation-duration:8s}
+.falando #a3{animation-duration:4s}
+.falando #a4{animation-duration:3s}
+.falando #a5{animation-duration:10s}
+.falando #a6{animation-duration:1.5s}
+@keyframes rot{to{transform:rotate(360deg)}}
+svg{filter:drop-shadow(0 0 6px #0ff)}
+.falando svg{filter:drop-shadow(0 0 16px #0ff)}
+#core{transform-box:view-box;transform-origin:250px 250px;animation:pu 3s ease-in-out infinite}
+.falando #core{animation:pf .45s ease-in-out infinite}
+@keyframes pu{50%{transform:scale(1.06)}}
+@keyframes pf{50%{transform:scale(1.25)}}
+#hit{position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;border:0;background:transparent;cursor:pointer}
+.panel{position:fixed;font-size:11px;line-height:1.6;letter-spacing:1px;color:#5ee;text-shadow:0 0 6px #0ff}
+#tl{left:12px;top:12px}
+#tr{right:12px;top:12px;text-align:right}
+#bl{left:12px;top:90px;width:120px}
+#br{right:12px;top:90px;width:120px;text-align:right}
+#hora{font-size:30px;color:#bff}
+.bar{height:5px;background:#033;margin:2px 0 8px;border:1px solid #0aa}
+.bar i{display:block;height:100%;width:50%;background:#0ff;box-shadow:0 0 8px #0ff;transition:width .8s}
+.blink{animation:bl 1.4s steps(2) infinite}
+@keyframes bl{50%{opacity:.25}}
+#t{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:92%;max-width:600px;text-align:center;font-size:14px;white-space:pre-wrap;color:#cff;text-shadow:0 0 6px #0ff;max-height:20vh;overflow:auto}
+#bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:92%;max-width:600px;display:flex;gap:6px}
+input{flex:1;font:inherit;font-size:16px;padding:10px;background:rgba(0,40,50,.7);border:1px solid #0ff;color:#bff;border-radius:4px;outline:none}
+button.e{font:inherit;padding:10px 14px;background:#0aa;color:#001;border:0;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="grid"></div><div id="scan"></div>
+
+<div class="panel" id="tl"><div id="hora">00:00:00</div><div id="data">--</div><div>SISTEMA ONLINE</div></div>
+<div class="panel" id="tr"><div>PROTOCOLO J.A.R.V.I.S.</div><div id="st" class="blink">AGUARDANDO</div><div id="lat">LAT 0 ms</div></div>
+<div class="panel" id="bl">
+CPU<div class="bar"><i id="b1"></i></div>
+MEMORIA<div class="bar"><i id="b2"></i></div>
+ENERGIA<div class="bar"><i id="b3"></i></div>
+</div>
+<div class="panel" id="br">
+REDE<div class="bar"><i id="b4"></i></div>
+SENSORES<div class="bar"><i id="b5"></i></div>
+<div id="hex">0x00</div>
+</div>
+
+<div id="stage">
+<svg viewBox="0 0 500 500" id="svg">
+<g class="g" id="a1"><circle cx="250" cy="250" r="240" fill="none" stroke="#0aa" stroke-width="1"/><g id="ticks"></g></g>
+<g class="g" id="a2"><circle cx="250" cy="250" r="214" fill="none" stroke="#19c8d8" stroke-width="6" stroke-dasharray="60 20 10 20"/></g>
+<g class="g" id="a5"><circle cx="250" cy="250" r="196" fill="none" stroke="#0ff" stroke-width="1" stroke-dasharray="2 6"/><g id="nums"></g></g>
+<g class="g" id="a3"><circle cx="250" cy="250" r="165" fill="none" stroke="#4df" stroke-width="8" stroke-dasharray="120 40 30 40 200 60"/></g>
+<g class="g" id="a4"><circle cx="250" cy="250" r="145" fill="none" stroke="#0ff" stroke-width="2" stroke-dasharray="4 4"/><circle cx="250" cy="250" r="135" fill="none" stroke="#2b9fff" stroke-width="3" stroke-dasharray="80 30"/></g>
+<g id="wave"></g>
+<g class="g" id="a6"><circle cx="250" cy="250" r="88" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="20 12 4 12" opacity=".8"/></g>
+<g id="core">
+<circle cx="250" cy="250" r="70" fill="#012" stroke="#0ff" stroke-width="3"/>
+<circle cx="250" cy="250" r="55" fill="none" stroke="#7ff" stroke-width="2"/>
+<polygon points="250,205 289,272 211,272" fill="none" stroke="#0ff" stroke-width="2"/>
+<polygon points="250,295 211,228 289,228" fill="none" stroke="#0ff" stroke-width="2"/>
+<circle cx="250" cy="250" r="26" fill="#cff"/>
+<circle cx="250" cy="250" r="18" fill="#fff"/>
+</g>
+</svg>
+<button id="hit" aria-label="Falar"></button>
+</div>
+
+<div id="t">Toque no núcleo e fale, senhor.</div>
+<div id="bar"><input id="i" placeholder="Ou digite aqui"><button class="e" id="e">ENVIAR</button></div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+function mk(tag,at,pai){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);pai.appendChild(e);return e}
+const ticks=document.getElementById("ticks");
+for(let i=0;i<120;i++){const long=i%5==0;mk("line",{x1:250,y1:10,x2:250,y2:long?24:16,stroke:"#0cc","stroke-width":long?2:1,transform:"rotate("+(i*3)+" 250 250)"},ticks)}
+const nums=document.getElementById("nums");
+for(let i=0;i<12;i++){const x=mk("text",{x:250,y:68,"text-anchor":"middle","font-size":10,fill:"#7ff",transform:"rotate("+(i*30)+" 250 250)"},nums);x.textContent=(i*30).toString().padStart(3,"0")}
+const wave=document.getElementById("wave");
+const N=90,bars=[];
+for(let i=0;i<N;i++){bars.push(mk("line",{x1:250,y1:150,x2:250,y2:145,stroke:"#0ff","stroke-width":2,"stroke-linecap":"round",transform:"rotate("+(i*360/N)+" 250 250)"},wave))}
+let falando=false,fase=0;
+function anim(){
+  fase+=falando?.35:.04;
+  for(let i=0;i<N;i++){
+    const base=3+2*Math.sin(fase+i*.4);
+    const h=falando?base+Math.random()*26+8*Math.sin(fase*2+i*.7):base;
+    bars[i].setAttribute("y2",150-Math.max(1,h));
+  }
+  requestAnimationFrame(anim);
+}
+anim();
+const stage=document.body;
+function estado(f){falando=f;stage.classList.toggle("falando",f);const s=document.getElementById("st");s.textContent=f?"PROCESSANDO VOZ":"AGUARDANDO";}
+function relogio(){const d=new Date();document.getElementById("hora").textContent=d.toLocaleTimeString("pt-BR");document.getElementById("data").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"}).toUpperCase()}
+setInterval(relogio,1000);relogio();
+function stats(){for(let i=1;i<=5;i++)document.getElementById("b"+i).style.width=(20+Math.random()*75)+"%";document.getElementById("hex").textContent="0x"+Math.floor(Math.random()*65535).toString(16).toUpperCase().padStart(4,"0");document.getElementById("lat").textContent="LAT "+Math.floor(10+Math.random()*40)+" ms"}
+setInterval(stats,1200);stats();
+
+let key=localStorage.getItem("k");
+if(!key){key=prompt("Cole sua chave da OpenAI");localStorage.setItem("k",key)}
+const t=document.getElementById("t");
+
+async function perguntar(p){
+  t.textContent="Você: "+p+"\n\nProcessando...";
+  document.getElementById("st").textContent="PENSANDO";
+  try{
+    const r=await fetch("https://api.openai.com/v1/chat/completions",{
+      method:"POST",
+      headers:{"Authorization":"Bearer "+key,"content-type":"application/json"},
+      body:JSON.stringify({model:"gpt-4o-mini",max_tokens:300,messages:[
+        {role:"system",content:"Você é o Jarvis, o assistente de IA do Tony Stark nos filmes do Homem de Ferro. Chame o usuário de senhor. Seja educado, elegante e muito inteligente, com humor seco e sutil. Responda em português, em no máximo duas frases curtas, como numa conversa falada."},
+        {role:"user",content:p}]})
+    });
+    const d=await r.json();
+    if(!d.choices){t.textContent="Erro: "+JSON.stringify(d);estado(false);return}
+    const resp=d.choices[0].message.content;
+    t.textContent="Você: "+p+"\n\nJarvis: "+resp;
+    const u=new SpeechSynthesisUtterance(resp);
+    u.lang="pt-BR";
+    u.onstart=()=>estado(true);
+    u.onend=()=>estado(false);
+    u.onerror=()=>estado(false);
+    speechSynthesis.speak(u);
+  }catch(err){t.textContent="Erro: "+err;estado(false)}
+}
+document.getElementById("e").onclick=()=>{const v=document.getElementById("i").value;if(v){perguntar(v);document.getElementById("i").value=""}};
+const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById("hit").onclick=()=>{
+  if(!R){t.textContent="Sem reconhecimento de voz aqui. Use a caixa de texto.";return}
+  const rec=new R();rec.lang="pt-BR";
+  rec.onresult=e=>perguntar(e.results[0][0].transcript);
+  rec.onerror=e=>{t.textContent="Erro do microfone: "+e.error};
+  rec.start();
+};
+</script>
+</body>
+</html>
