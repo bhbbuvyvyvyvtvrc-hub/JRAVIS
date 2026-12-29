@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<style>
+body{background:#0b1020;color:#e8f0ff;font-family:sans-serif;text-align:center;padding:2em}
+button{font-size:1.5em;padding:1em 2em;border-radius:2em;border:0;background:#2b7fff;color:#fff}
+#t{margin-top:1.5em;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Jarvis</h1>
+<button id="b">Falar</button>
+<div id="t"></div>
+<script>
+let key = localStorage.getItem("k");
+if (!key) { key = prompt("Cole sua chave da OpenAI"); localStorage.setItem("k", key); }
+const t = document.getElementById("t");
+const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+const rec = new R();
+rec.lang = "pt-BR";
+rec.onresult = async (e) => {
+  const pergunta = e.results[0][0].transcript;
+  t.textContent = "Você: " + pergunta;
+  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + key,
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({
+      model: "gpt-4o-mini",
+      max_tokens: 300,
+      messages: [
+        { role: "system", content: "Você é o Jarvis. Responda em português, curto, como numa conversa falada." },
+        { role: "user", content: pergunta }
+      ]
+    })
+  });
+  const d = await r.json();
+  const resp = d.choices ? d.choices[0].message.content : JSON.stringify(d);
+  t.textContent += "\n\nJarvis: " + resp;
+  const u = new SpeechSynthesisUtterance(resp);
+  u.lang = "pt-BR";
+  speechSynthesis.speak(u);
+};
+document.getElementById("b").onclick = () => rec.start();
+</script>
+</body>
+</html>
