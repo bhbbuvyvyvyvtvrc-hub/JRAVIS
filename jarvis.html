@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<style>
+body{margin:0;background:#02070d;color:#7ff;font-family:sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#hud{position:relative;width:300px;height:300px;margin-top:-60px}
+.r{position:absolute;border-radius:50%;box-sizing:border-box}
+.r1{inset:0;border:3px dashed #19c8d8;animation:g 20s linear infinite}
+.r2{inset:25px;border:6px dotted #4df;animation:g 8s linear infinite reverse}
+.r3{inset:55px;border:2px solid #0ff;border-top-color:transparent;border-bottom-color:transparent;animation:g 5s linear infinite}
+.r4{inset:85px;border:8px dashed #2b9fff;animation:g 12s linear infinite reverse}
+#nuc{position:absolute;inset:115px;border-radius:50%;background:radial-gradient(#fff,#4df 40%,#046 80%);box-shadow:0 0 25px #0ff;animation:p 3s ease-in-out infinite;border:0;padding:0}
+.falando .r1{animation-duration:6s}
+.falando .r2{animation-duration:2.5s}
+.falando .r3{animation-duration:1.5s}
+.falando .r4{animation-duration:4s}
+.falando #nuc{animation:f .5s ease-in-out infinite;box-shadow:0 0 70px #0ff}
+.falando .r{filter:drop-shadow(0 0 10px #0ff)}
+@keyframes g{to{transform:rotate(360deg)}}
+@keyframes p{50%{transform:scale(1.08)}}
+@keyframes f{50%{transform:scale(1.35)}}
+#t{margin:2em 1em 0;max-width:90%;text-align:center;white-space:pre-wrap;min-height:4em}
+#bar{position:fixed;bottom:1em;width:90%;display:flex;gap:.5em}
+input{flex:1;font-size:1.1em;padding:.6em;border-radius:.5em;border:1px solid #0ff;background:#031018;color:#7ff}
+button.e{font-size:1.1em;padding:.6em 1em;border-radius:.5em;border:0;background:#19c8d8;color:#012}
+</style>
+</head>
+<body>
+<div id="hud">
+<div class="r r1"></div><div class="r r2"></div><div class="r r3"></div><div class="r r4"></div>
+<button id="nuc" aria-label="Falar"></button>
+</div>
+<div id="t">Toque no círculo e fale.</div>
+<div id="bar"><input id="i" placeholder="Digite aqui"><button class="e" id="e">Enviar</button></div>
+<script>
+let key = localStorage.getItem("k");
+if (!key) { key = prompt("Cole sua chave da OpenAI"); localStorage.setItem("k", key); }
+const t = document.getElementById("t");
+const hud = document.getElementById("hud");
+
+async function perguntar(pergunta) {
+  t.textContent = "Você: " + pergunta + "\n\nPensando...";
+  try {
+    const r = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + key, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        max_tokens: 300,
+        messages: [
+          { role: "system", content: "Você é o Jarvis, o assistente de IA do Tony Stark nos filmes do Homem de Ferro. Chame o usuário de senhor. Seja educado, elegante e muito inteligente, com um humor seco e sutil. Responda em português, em no máximo duas frases curtas, como numa conversa falada." },
+          { role: "user", content: pergunta }
+        ]
+      })
+    });
+    const d = await r.json();
+    if (!d.choices) { t.textContent = "Erro: " + JSON.stringify(d); return; }
+    const resp = d.choices[0].message.content;
+    t.textContent = "Você: " + pergunta + "\n\nJarvis: " + resp;
+    const u = new SpeechSynthesisUtterance(resp);
+    u.lang = "pt-BR";
+    u.onstart = () => hud.classList.add("falando");
+    u.onend = () => hud.classList.remove("falando");
+    u.onerror = () => hud.classList.remove("falando");
+    speechSynthesis.speak(u);
+  } catch (err) {
+    t.textContent = "Erro: " + err;
+  }
+}
+
+document.getElementById("e").onclick = () => {
+  const v = document.getElementById("i").value;
+  if (v) perguntar(v);
+};
+
+const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+document.getElementById("nuc").onclick = () => {
+  if (!R) { t.textContent = "Este navegador não tem reconhecimento de voz. Use a caixa de texto."; return; }
+  const rec = new R();
+  rec.lang = "pt-BR";
+  rec.onresult = (e) => perguntar(e.results[0][0].transcript);
+  rec.onerror = (e) => { t.textContent = "Erro do microfone: " + e.error; };
+  rec.start();
+};
+</script>
+</body>
+</html>
